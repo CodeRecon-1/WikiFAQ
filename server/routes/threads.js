@@ -170,11 +170,17 @@ router.post('/:id/promote-to-faq', auth, async (req, res) => {
     const isMod = req.user.role === 'moderator' || req.user.role === 'admin';
 
     if (!isOP && !isMod) {
-      return res.status(403).json({ error: 'Only the original poster or a moderator can promote to FAQ' });
+      return res.status(403).json({ error: 'Only the original poster or a moderator can submit for FAQ review' });
     }
 
     if (thread.isFAQ) {
-      return res.status(400).json({ error: 'Already promoted to FAQ' });
+      return res.status(400).json({ error: 'Already an FAQ' });
+    }
+    if (thread.adminApprovalStatus === 'pending') {
+      return res.status(400).json({ error: 'Already submitted for admin review' });
+    }
+    if (thread.adminApprovalStatus === 'dismissed') {
+      return res.status(400).json({ error: 'Previously dismissed from admin review' });
     }
 
     if (thread.author.trustScore < MIN_TRUST_SCORE_FOR_FAQ) {
@@ -190,22 +196,10 @@ router.post('/:id/promote-to-faq', auth, async (req, res) => {
       return res.status(400).json({ error: `Need at least ${MIN_VIEWS_FOR_FAQ} views (has ${thread.views})` });
     }
 
-    const existingFAQ = await Thread.findOne({
-      _id: { $ne: thread._id },
-      isFAQ: true,
-      tags: { $in: thread.tags }
-    });
-    if (existingFAQ) {
-      return res.status(400).json({ error: 'Similar FAQ already exists with overlapping tags' });
-    }
-
-    thread.isFAQ = true;
-    thread.faqPromotedAt = new Date();
+    thread.adminApprovalStatus = 'pending';
     await thread.save();
 
-    await User.findByIdAndUpdate(thread.author._id, { $inc: { reputation: 10 } });
-
-    res.json(thread);
+    res.json({ message: 'Submitted for admin review', thread });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

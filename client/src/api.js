@@ -41,4 +41,14 @@ export const api = {
     leaderboard: () => request('/users/leaderboard'),
     get: (id) => request(`/users/${id}`),
   },
+  admin: {
+    queue: (params) => request(`/admin/queue?${new URLSearchParams(params)}`),
+    queueCount: () => request('/admin/queue/count'),
+    dismissed: (params) => request(`/admin/queue/dismissed?${new URLSearchParams(params)}`),
+    editQuestion: (id, editedQuestion) => request(`/admin/edit-question/${id}`, { method: 'PUT', body: JSON.stringify({ editedQuestion }) }),
+    formulateAnswer: (id, answerText, source) => request(`/admin/formulate-answer/${id}`, { method: 'PUT', body: JSON.stringify({ answerText, source }) }),
+    approve: (id) => request(`/admin/approve/${id}`, { method: 'POST' }),
+    dismiss: (id) => request(`/admin/dismiss/${id}`, { method: 'POST' }),
+    restore: (id) => request(`/admin/restore/${id}`, { method: 'POST' }),
+  },
 };

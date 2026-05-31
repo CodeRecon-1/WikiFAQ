@@ -8,6 +8,7 @@ const threadRoutes = require('./routes/threads');
 const answerRoutes = require('./routes/answers');
 const faqRoutes = require('./routes/faq');
 const userRoutes = require('./routes/users');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/threads', threadRoutes);
 app.use('/api/answers', answerRoutes);
 app.use('/api/faq', faqRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

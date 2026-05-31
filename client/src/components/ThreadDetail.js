@@ -13,6 +13,7 @@ export default function ThreadDetail() {
   const [answerBody, setAnswerBody] = useState('');
   const [error, setError] = useState('');
   const [faqStatus, setFaqStatus] = useState(null);
+  const [submitMsg, setSubmitMsg] = useState('');
 
   async function loadThread() {
     try {
@@ -76,17 +77,19 @@ export default function ThreadDetail() {
   }
 
   async function handleCheckFAQ() {
+    setSubmitMsg('');
     try {
       const result = await api.threads.checkFAQ(id);
       setFaqStatus(result);
     } catch (err) { setError(err.message); }
   }
 
-  async function handlePromoteToFAQ() {
+  async function handleSubmitForReview() {
     try {
       await api.threads.promoteToFAQ(id);
-      loadThread();
+      setSubmitMsg('Submitted for admin review! A moderator will review your question.');
       setFaqStatus(null);
+      loadThread();
     } catch (err) { setError(err.message); }
   }
 
@@ -110,6 +113,7 @@ export default function ThreadDetail() {
         <div className="thread-main">
           <div className="thread-detail-header">
             {thread.isFAQ && <span className="faq-tag-lg">Featured FAQ</span>}
+            {thread.adminApprovalStatus === 'pending' && <span className="pending-badge">Pending Admin Review</span>}
             <h1>{thread.title}</h1>
             <div className="thread-detail-meta">
               <span>Asked by <strong>{thread.author?.username}</strong></span>
@@ -127,22 +131,36 @@ export default function ThreadDetail() {
             <p>{thread.body}</p>
           </div>
 
-          {!thread.isFAQ && user && (isOP || isMod) && (
+          {submitMsg && <div className="success-message">{submitMsg}</div>}
+
+          {!thread.isFAQ && thread.adminApprovalStatus !== 'pending' && thread.adminApprovalStatus !== 'dismissed' && user && (isOP || isMod) && (
             <div className="faq-promotion">
               <button className="btn btn-secondary" onClick={handleCheckFAQ}>
                 Check FAQ Eligibility
               </button>
               {faqStatus && (
                 <div className={`faq-check ${faqStatus.passed ? 'passed' : 'failed'}`}>
-                  <h4>{faqStatus.passed ? 'Eligible for FAQ!' : 'Not eligible yet'}</h4>
+                  <h4>{faqStatus.passed ? 'Eligible! Submit for admin review.' : 'Not eligible yet'}</h4>
                   {faqStatus.details.map((d, i) => <p key={i}>{d}</p>)}
                   {faqStatus.passed && (
-                    <button className="btn btn-primary" onClick={handlePromoteToFAQ}>
-                      Promote to FAQ
+                    <button className="btn btn-primary" onClick={handleSubmitForReview}>
+                      Submit for Admin Review
                     </button>
                   )}
                 </div>
               )}
+            </div>
+          )}
+
+          {thread.adminApprovalStatus === 'pending' && (
+            <div className="info-message">
+              This question has been submitted for admin review. A moderator will review and publish it if approved.
+            </div>
+          )}
+
+          {thread.adminApprovalStatus === 'dismissed' && (
+            <div className="info-message warning">
+              This question was reviewed but not approved for the FAQ. Contact a moderator for details.
             </div>
           )}
         </div>

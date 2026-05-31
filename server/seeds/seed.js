@@ -66,6 +66,39 @@ async function seed() {
     upvoters: [users[0]._id],
   });
 
+  const thread5 = await Thread.create({
+    title: 'Best way to handle authentication in React?',
+    body: 'I am building a React app and need to implement user authentication. Should I use JWT, OAuth, or something else? What are the best practices for token storage?',
+    tags: ['question', 'react', 'authentication', 'jwt'],
+    author: users[2]._id,
+    views: 95,
+    upvotes: 18,
+    upvoters: [users[0]._id, users[1]._id, users[3]._id],
+    adminApprovalStatus: 'pending',
+  });
+
+  const thread6 = await Thread.create({
+    title: 'How to structure a Node.js Express API?',
+    body: 'Looking for best practices on organizing routes, controllers, models, and middleware in a Node.js Express application.',
+    tags: ['question', 'node', 'express', 'architecture'],
+    author: users[3]._id,
+    views: 72,
+    upvotes: 14,
+    upvoters: [users[0]._id, users[1]._id, users[2]._id],
+    adminApprovalStatus: 'pending',
+  });
+
+  const thread7 = await Thread.create({
+    title: 'CSS Grid vs Flexbox: when to use which?',
+    body: 'I keep reading about both layout systems. What are the key differences and when should I choose one over the other?',
+    tags: ['question', 'css', 'layout'],
+    author: users[4]._id,
+    views: 150,
+    upvotes: 22,
+    upvoters: [users[0]._id, users[1]._id, users[2]._id, users[3]._id],
+    adminApprovalStatus: 'pending',
+  });
+
   const answer1 = await Answer.create({
     body: 'Go to the login page and click "Forgot Password". Enter your email and you will receive a reset link. Follow the link to set a new password. Make sure to check your spam folder if you do not see the email within a few minutes.',
     thread: thread1._id,
@@ -93,6 +126,33 @@ async function seed() {
     isAccepted: true,
   });
 
+  const answer4 = await Answer.create({
+    body: 'For React apps, JWT stored in httpOnly cookies (not localStorage) is the recommended approach. Use OAuth2 for third-party login (Google, GitHub). Libraries like react-query or RTK Query help manage auth state. Always use HTTPS and implement refresh tokens.',
+    thread: thread5._id,
+    author: users[0]._id,
+    upvotes: 12,
+    upvoters: [users[1]._id, users[2]._id, users[3]._id],
+    isAccepted: true,
+  });
+
+  const answer5 = await Answer.create({
+    body: 'A common structure: routes/ (define endpoints), controllers/ (request handling), models/ (Mongoose schemas), middleware/ (auth, validation), services/ (business logic), and config/ (settings). Keep it modular and use express.Router() for grouping.',
+    thread: thread6._id,
+    author: users[2]._id,
+    upvotes: 9,
+    upvoters: [users[0]._id, users[1]._id, users[4]._id],
+    isAccepted: true,
+  });
+
+  const answer6 = await Answer.create({
+    body: 'Use Flexbox for one-dimensional layouts (rows OR columns) and Grid for two-dimensional layouts (rows AND columns). Flexbox is great for navigation bars, centering items, and small-scale layouts. Grid excels at page-level layouts, complex alignments, and overlapping elements.',
+    thread: thread7._id,
+    author: users[0]._id,
+    upvotes: 18,
+    upvoters: [users[1]._id, users[2]._id, users[3]._id, users[4]._id],
+    isAccepted: true,
+  });
+
   thread1.acceptedAnswer = answer1._id;
   thread1.isFAQ = true;
   thread1.faqPromotedAt = new Date();
@@ -108,13 +168,22 @@ async function seed() {
   thread3.faqPromotedAt = new Date();
   await thread3.save();
 
+  thread5.acceptedAnswer = answer4._id;
+  await thread5.save();
+
+  thread6.acceptedAnswer = answer5._id;
+  await thread6.save();
+
+  thread7.acceptedAnswer = answer6._id;
+  await thread7.save();
+
   await User.findByIdAndUpdate(users[2]._id, { $inc: { acceptedAnswers: 1, reputation: 5, trustScore: 3 } });
-  await User.findByIdAndUpdate(users[0]._id, { $inc: { acceptedAnswers: 2, reputation: 10, trustScore: 6 } });
+  await User.findByIdAndUpdate(users[0]._id, { $inc: { acceptedAnswers: 4, reputation: 20, trustScore: 12 } });
 
   console.log('Seed data created successfully');
   console.log(`  ${users.length} users`);
-  console.log(`  4 threads (3 promoted to FAQ)`);
-  console.log(`  3 answers (all accepted)`);
+  console.log(`  7 threads (3 promoted to FAQ, 3 pending admin review)`);
+  console.log(`  6 answers (all accepted)`);
   console.log('\nDemo accounts:');
   console.log('  admin@example.com / password123');
   console.log('  alice@example.com / password123');
